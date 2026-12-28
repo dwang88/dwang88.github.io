@@ -1,0 +1,198 @@
+/* The drawing fills the page and sits behind the text. */
+.stage {
+  position: absolute;
+  inset: 0;
+  /* How dark the shadows on the desk are, and whether the desk is lit first. */
+  --cast: 0.14;
+  --contact: 0.3;
+  --pool: 0;
+}
+
+@media (prefers-color-scheme: dark) {
+  .stage {
+    --cast: 0.6;
+    --contact: 0.6;
+    --pool: 1;
+  }
+}
+
+.art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  user-select: none;
+  -webkit-user-select: none;
+  transform-origin: 50% 50%;
+  transition: transform 0.9s cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+/* Moving in on the monitor is a plain enlargement about the centre of the page. */
+.stage[data-open="true"] .art {
+  transform: translate3d(0, var(--zoom-y), 0) scale(var(--zoom));
+  transition-duration: 1.15s;
+}
+
+.hit {
+  cursor: pointer;
+}
+
+.stage[data-open="true"] .hit {
+  pointer-events: none;
+}
+
+/* Shadows on the desk. */
+.cast {
+  fill: #000;
+  opacity: var(--cast);
+}
+
+.contact {
+  fill: #000;
+  opacity: var(--contact);
+}
+
+.pool {
+  opacity: var(--pool);
+}
+
+/* Keys go down faster than the spring brings them back. */
+.art [data-code] {
+  transition: transform 90ms ease-out;
+}
+
+.art [data-down] {
+  transform: translateY(2.8px);
+  transition-duration: 30ms;
+}
+
+/* Lamps and anything else that only shows while the machine is on. */
+.lit {
+  opacity: 0;
+}
+
+.stage[data-open="true"] .on {
+  opacity: 1;
+  transition: opacity 0.06s 0.03s;
+}
+
+/* Num Lock comes on with the machine, as it did after the BIOS check. */
+.stage[data-open="true"] .locks {
+  opacity: 1;
+  transition: opacity 0.06s 0.27s;
+}
+
+/* The drive lamps chatter while the machine is reading from disk. */
+.stage[data-open="true"] .disk {
+  animation: chatter 0.405s steps(1) 4;
+}
+
+.stage[data-open="true"] .floppy {
+  animation: seek 0.4s steps(1) 1;
+}
+
+@keyframes chatter {
+  0% { opacity: 1; }
+  12% { opacity: 0; }
+  21% { opacity: 1; }
+  38% { opacity: 0; }
+  46% { opacity: 1; }
+  57% { opacity: 0; }
+  70% { opacity: 1; }
+  83% { opacity: 0; }
+  91% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+@keyframes seek {
+  0% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+/* A lit screen drowns out most of what the glass reflects. */
+.reflection {
+  transition: opacity 0.4s ease;
+}
+
+.stage[data-open="true"] .reflection {
+  opacity: 0.07;
+}
+
+/* Light the lit tube throws onto the bezel around it. */
+.glow {
+  opacity: 0;
+  transition: opacity 0.28s ease;
+}
+
+.stage[data-open="true"] .glow {
+  opacity: 1;
+  transition: opacity 0.4s ease 0.22s;
+}
+
+/* The picture opens from a bright line as the set warms up, and collapses to one when it is switched off. */
+.picture[data-power="on"] {
+  animation: warm 0.45s cubic-bezier(0.3, 0, 0.2, 1) both;
+}
+
+.picture[data-power="off"] {
+  animation: die 0.3s ease-in both;
+}
+
+.flash {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.picture[data-power="on"] .flash {
+  animation: flash 0.45s ease-out both;
+}
+
+.picture[data-power="off"] .flash {
+  animation: flash 0.3s ease-in reverse both;
+}
+
+@keyframes warm {
+  0% { transform: scale(0, 0.004); }
+  22% { transform: scale(1, 0.004); }
+  68%, 100% { transform: scale(1, 1); }
+}
+
+@keyframes die {
+  0% { transform: scale(1, 1); }
+  50% { transform: scale(1, 0.004); }
+  100% { transform: scale(0, 0.004); }
+}
+
+@keyframes flash {
+  0%, 22% { opacity: 1; }
+  68%, 100% { opacity: 0; }
+}
+
+.type {
+  font-variant-ligatures: none;
+  font-kerning: none;
+}
+
+.link {
+  cursor: pointer;
+}
+
+.link:hover text {
+  fill: #fff;
+  text-decoration: underline;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .art,
+  .reflection,
+  .glow {
+    transition-duration: 0.01s !important;
+  }
+  .picture[data-power],
+  .picture[data-power] .flash,
+  .stage[data-open="true"] .disk,
+  .stage[data-open="true"] .floppy {
+    animation-duration: 0.01s;
+  }
+}

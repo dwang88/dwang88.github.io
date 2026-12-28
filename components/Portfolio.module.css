@@ -1,0 +1,219 @@
+.root {
+  --pad: clamp(1.25rem, 3vw, 2.25rem);
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+}
+
+/* The 3D scene fills the page and sits behind the text. */
+.stage {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.6s ease;
+}
+
+.root[data-ready="true"] .stage {
+  opacity: 1;
+}
+
+.header,
+.hint,
+.back {
+  transition:
+    opacity 0.5s ease,
+    visibility 0.5s;
+}
+
+.header {
+  position: absolute;
+  inset: var(--pad) var(--pad) auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem 2rem;
+  /* Clicks between the name and the links should reach the computer. */
+  pointer-events: none;
+}
+
+.header a {
+  pointer-events: auto;
+}
+
+.name {
+  font-size: 1rem;
+  font-weight: 400;
+  letter-spacing: -0.015em;
+}
+
+.tagline {
+  margin-top: 0.3rem;
+  font-size: 0.875rem;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+.links {
+  display: flex;
+  gap: 1.15rem;
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.links a {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-decoration-color: var(--line);
+  text-underline-offset: 0.2em;
+  transition: text-decoration-color 0.15s ease;
+}
+
+.links a:hover {
+  text-decoration-color: currentColor;
+}
+
+.hint,
+.back {
+  position: absolute;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: 0.75rem/1 ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+}
+
+.hint {
+  left: 50%;
+  bottom: calc(var(--pad) + env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%);
+  padding: 0.5rem;
+  white-space: nowrap;
+}
+
+.back {
+  top: calc(var(--pad) - 0.5rem);
+  left: calc(var(--pad) - 0.5rem);
+  padding: 0.5rem 0.65rem 0.5rem 0.5rem;
+  border-radius: 8px;
+  /* On small screens the button lies over the monitor, so give it a ground. */
+  background: color-mix(in srgb, var(--background) 72%, transparent);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  opacity: 0;
+  visibility: hidden;
+}
+
+.key {
+  display: inline-block;
+  margin: 0 0.3em;
+  padding: 0.32em 0.55em 0.36em;
+  border: 1px solid var(--line);
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  font: inherit;
+  color: var(--foreground);
+}
+
+.hint .key {
+  animation: nudge 2.4s ease-in-out infinite;
+}
+
+@keyframes nudge {
+  0%,
+  70%,
+  100% {
+    transform: translateY(0);
+    border-bottom-width: 2px;
+  }
+  80% {
+    transform: translateY(1px);
+    border-bottom-width: 1px;
+  }
+}
+
+.forTouch {
+  display: none;
+}
+
+@media (hover: none) and (pointer: coarse) {
+  .forKeys {
+    display: none;
+  }
+  .forTouch {
+    display: inline;
+  }
+}
+
+.root[data-open="true"] .header,
+.root[data-open="true"] .hint {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.root[data-open="true"] .back {
+  opacity: 1;
+  visibility: visible;
+  transition-delay: 0.7s;
+}
+
+/* Read by assistive technology and crawlers; shown only if the scene cannot run. */
+.plain {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.root[data-failed="true"] .plain {
+  position: absolute;
+  inset: calc(var(--pad) + 5rem) var(--pad) var(--pad);
+  width: auto;
+  height: auto;
+  max-width: 34rem;
+  overflow: auto;
+  clip-path: none;
+  white-space: normal;
+  font-size: 0.875rem;
+  line-height: 1.55;
+}
+
+.plain h2 {
+  margin: 1.6rem 0 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.plain ul {
+  padding-left: 1.05rem;
+}
+
+.plain li {
+  margin: 0.4rem 0;
+}
+
+.root[data-failed="true"] .hint,
+.root[data-failed="true"] .stage {
+  display: none;
+}
+
+@media (max-width: 560px) {
+  .header {
+    flex-direction: column;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hint .key {
+    animation: none;
+  }
+  .header,
+  .hint,
+  .back,
+  .stage {
+    transition-duration: 0.01s;
+  }
+}
