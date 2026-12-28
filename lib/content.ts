@@ -42,6 +42,7 @@ export const content: Content = {
     { label: "email", href: "davidwang1089[at]gmail.com" },
     { label: "github", href: "https://github.com/dwang88" },
     { label: "linkedin", href: "https://www.linkedin.com/in/davidwang1089" },
+    { label: "x", href: "https://x.com/davidxwangg" },
   ],
   sections: [
     {
